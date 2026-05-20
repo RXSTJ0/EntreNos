@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Entre Nos PRO</title>
+
+<!-- MAPAS LEAFLET -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- ICONOS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+/* =====================================================
+   COLORES OFICIALES
+===================================================== */
+
+:root{
+    --lavanda:#9F8FC9;
+    --menta:#A7E4D5;
+    --gris:#E0E0E0;
+    --amatista:#4A3E72;
+    --rojo:#ff3b3b;
+    --blanco:#ffffff;
+}
+
+/* =====================================================
+   GENERAL
+===================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(180deg,#d9d0ef,#f4f4f4);
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+.app{
+    width:100%;
+    max-width:430px;
+    background:white;
+    border-radius:35px;
+    overflow:hidden;
+    box-shadow:0 10px 40px rgba(0,0,0,0.2);
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.header{
+    background:linear-gradient(
+        135deg,
+        var(--lavanda),
+        var(--amatista)
+    );
+
+    color:white;
+    padding:25px;
+}
+
+.header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.header h1{
+    font-size:34px;
+}
+
+.header p{
+    margin-top:8px;
+    opacity:0.9;
+}
+
+.status{
+    margin-top:15px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.badge{
+    background:rgba(255,255,255,0.2);
+    padding:10px 15px;
+    border-radius:20px;
+    font-size:13px;
+}
+
+/* =====================================================
+   TARJETAS
+===================================================== */
+
+.card{
+    margin:15px;
+    background:white;
+    border-radius:25px;
+    padding:18px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.card h2{
+    margin-bottom:12px;
+    color:var(--amatista);
+}
+
+/* =====================================================
+   MAPA
+===================================================== */
+
+#map{
+    height:320px;
+    border-radius:20px;
+}
+
+/* =====================================================
+   BOTONES RÁPIDOS
+===================================================== */
+
+.actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:15px;
+}
+
+.action-btn{
+    border:none;
+    padding:15px;
+    border-radius:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.safe-btn{
+    background:var(--menta);
+    color:var(--amatista);
+}
+
+.share-btn{
+    background:var(--lavanda);
+    color:white;
+}
+
+/* =====================================================
+   BOTÓN SOS
+===================================================== */
+
+.sos-container{
+    text-align:center;
+}
+
+.sos-btn{
+    width:170px;
+    height:170px;
+    border-radius:50%;
+    border:none;
+    background:radial-gradient(circle,#ff5b5b,var(--rojo));
+    color:white;
+    font-size:30px;
+    font-weight:bold;
+    box-shadow:0 0 30px rgba(255,0,0,0.5);
+    animation:pulse 1.5s infinite;
+    cursor:pointer;
+}
+
+@keyframes pulse{
+
+    0%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.05);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+
+}
+
+/* =====================================================
+   ZONAS SEGURAS
+===================================================== */
+
+.zone{
+    background:#f8f8f8;
+    border-radius:18px;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.zone-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.zone-icon{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:var(--menta);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:var(--amatista);
+}
+
+/* =====================================================
+   QR
+===================================================== */
+
+.qr-box{
+    background:var(--menta);
+    padding:20px;
+    border-radius:25px;
+    text-align:center;
+}
+
+.fake-qr{
+    width:140px;
+    height:140px;
+
+    background:
+    repeating-linear-gradient(
+        90deg,
+        black 0px,
+        black 10px,
+        white 10px,
+        white 20px
+    ),
+    repeating-linear-gradient(
+        black 0px,
+        black 10px,
+        white 10px,
+        white 20px
+    );
+
+    margin:15px auto;
+    border-radius:12px;
+}
+
+/* =====================================================
+   CHATBOT
+===================================================== */
+
+.chatbot{
+    position:fixed;
+    bottom:90px;
+    right:15px;
+    width:320px;
+    max-width:90%;
+    background:white;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 10px 25px rgba(0,0,0,0.25);
+}
+
+.chat-header{
+    background:var(--amatista);
+    color:white;
+    padding:15px;
+    font-weight:bold;
+}
+
+.chat-body{
+    height:250px;
+    overflow-y:auto;
+    padding:15px;
+    background:#fafafa;
+}
+
+.message{
+    padding:12px;
+    border-radius:18px;
+    margin-bottom:10px;
+    max-width:80%;
+}
+
+.bot{
+    background:var(--menta);
+}
+
+.user{
+    background:var(--lavanda);
+    color:white;
+    margin-left:auto;
+}
+
+.chat-input{
+    display:flex;
+}
+
+.chat-input input{
+    flex:1;
+    border:none;
+    padding:14px;
+    outline:none;
+}
+
+.chat-input button{
+    border:none;
+    background:var(--lavanda);
+    color:white;
+    padding:14px 18px;
+    cursor:pointer;
+}
+
+/* =====================================================
+   MENÚ INFERIOR
+===================================================== */
+
+.bottom-nav{
+    display:flex;
+    justify-content:space-around;
+    padding:15px;
+    border-top:1px solid #eee;
+}
+
+.nav-item{
+    text-align:center;
+    color:var(--amatista);
+    font-size:13px;
+}
+
+.nav-item i{
+    display:block;
+    font-size:22px;
+    margin-bottom:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="header-top">
+
+            <div>
+                <h1>Entre Nos</h1>
+                <p>Camina libre, camina tranquila.</p>
+            </div>
+
+            <i class="fa-solid fa-shield-heart fa-2x"></i>
+
+        </div>
+
+        <div class="status">
+
+            <div class="badge" id="wifiStatus">
+                📶 Verificando internet...
+            </div>
+
+            <div class="badge">
+                📍 GPS Activo
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MAPA -->
+
+    <div class="card">
+
+        <h2>📍 Ruta Segura</h2>
+
+        <div id="map"></div>
+
+        <div class="actions">
+
+            <button
+                class="action-btn safe-btn"
+                onclick="safeZone()">
+
+                🛡 Zona Segura
+
+            </button>
+
+            <button
+                class="action-btn share-btn"
+                onclick="shareLocation()">
+
+                📤 Compartir
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- BOTÓN SOS -->
+
+    <div class="card sos-container">
+
+        <h2>🚨 Emergencia</h2>
+
+        <p style="margin-bottom:20px;">
+            Contacto inmediato con Línea 123
+        </p>
+
+        <a href="tel:123">
+
+            <button class="sos-btn">
+                SOS
+            </button>
+
+        </a>
+
+    </div>
+
+    <!-- SITIOS SEGUROS -->
+
+    <div class="card">
+
+        <h2>🛡 Sitios Seguros</h2>
+
+        <div class="zone">
+
+            <div class="zone-left">
+
+                <div class="zone-icon">
+                    <i class="fa-solid fa-bus"></i>
+                </div>
+
+                <div>
+                    <b>Portal TransMilenio</b><br>
+                    Vigilancia activa
+                </div>
+
+            </div>
+
+            <span>250m</span>
+
+        </div>
+
+        <div class="zone">
+
+            <div class="zone-left">
+
+                <div class="zone-icon">
+                    <i class="fa-solid fa-building-shield"></i>
+                </div>
+
+                <div>
+                    <b>CAI Cercano</b><br>
+                    Atención inmediata
+                </div>
+
+            </div>
+
+            <span>500m</span>
+
+        </div>
+
+    </div>
+
+    <!-- QR -->
+
+    <div class="card">
+
+        <h2>📲 Acceso QR</h2>
+
+        <div class="qr-box">
+
+            <div class="fake-qr"></div>
+
+            <p>
+                Disponible en estaciones y paraderos de Bogotá.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- MENÚ -->
+
+    <div class="bottom-nav">
+
+        <div class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            Inicio
+        </div>
+
+        <div class="nav-item">
+            <i class="fa-solid fa-map-location-dot"></i>
+            Mapa
+        </div>
+
+        <div class="nav-item">
+            <i class="fa-solid fa-comments"></i>
+            Ayuda
+        </div>
+
+        <div class="nav-item">
+            <i class="fa-solid fa-user-shield"></i>
+            Perfil
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CHATBOT -->
+
+<div class="chatbot">
+
+    <div class="chat-header">
+        🤖 Asistente Virtual
+    </div>
+
+    <div class="chat-body" id="chatBody">
+
+        <div class="message bot">
+            Hola 👋 Soy el asistente virtual de Entre Nos.
+        </div>
+
+    </div>
+
+    <div class="chat-input">
+
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Escribe aquí..."
+        >
+
+        <button onclick="sendMessage()">
+            Enviar
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =====================================================
+   MAPA
+===================================================== */
+
+const bogota = [4.7110,-74.0721];
+
+const map = L.map('map').setView(bogota,13);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap'
+}).addTo(map);
+
+/* =====================================================
+   MARCADOR
+===================================================== */
+
+let marker = L.marker(bogota)
+.addTo(map)
+.bindPopup('Tu ubicación actual')
+.openPopup();
+
+/* =====================================================
+   GPS EN TIEMPO REAL
+===================================================== */
+
+if(navigator.geolocation){
+
+    navigator.geolocation.watchPosition(
+
+        (position)=>{
+
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            map.setView([lat,lng],16);
+
+            marker.setLatLng([lat,lng]);
+
+        },
+
+        ()=>{
+
+            alert(
+                'No se pudo acceder al GPS.'
+            );
+
+        }
+
+    );
+
+}
+
+/* =====================================================
+   INTERNET / WIFI
+===================================================== */
+
+function updateConnection(){
+
+    const wifi =
+    document.getElementById('wifiStatus');
+
+    if(navigator.onLine){
+
+        wifi.innerHTML =
+        '🟢 Conectado a internet';
+
+    }else{
+
+        wifi.innerHTML =
+        '🔴 Sin conexión';
+
+    }
+
+}
+
+updateConnection();
+
+window.addEventListener(
+'online',
+updateConnection
+);
+
+window.addEventListener(
+'offline',
+updateConnection
+);
+
+/* =====================================================
+   ZONA SEGURA
+===================================================== */
+
+function safeZone(){
+
+    alert(
+        '✅ Zona segura cercana detectada.'
+    );
+
+}
+
+/* =====================================================
+   COMPARTIR
+===================================================== */
+
+function shareLocation(){
+
+    if(navigator.share){
+
+        navigator.share({
+
+            title:'Entre Nos',
+
+            text:'Estoy usando Entre Nos.',
+
+            url:window.location.href
+
+        });
+
+    }else{
+
+        alert(
+            'Tu navegador no soporta compartir.'
+        );
+
+    }
+
+}
+
+/* =====================================================
+   CHATBOT
+===================================================== */
+
+function sendMessage(){
+
+    const input =
+    document.getElementById('userInput');
+
+    const chatBody =
+    document.getElementById('chatBody');
+
+    const text =
+    input.value.trim();
+
+    if(text === '') return;
+
+    /* MENSAJE USUARIO */
+
+    const userMessage =
+    document.createElement('div');
+
+    userMessage.className =
+    'message user';
+
+    userMessage.innerText =
+    text;
+
+    chatBody.appendChild(userMessage);
+
+    input.value = '';
+
+    /* RESPUESTA BOT */
+
+    setTimeout(()=>{
+
+        const botMessage =
+        document.createElement('div');
+
+        botMessage.className =
+        'message bot';
+
+        let response =
+        'Estoy aquí para ayudarte.';
+
+        const lower =
+        text.toLowerCase();
+
+        if(lower.includes('ayuda')){
+
+            response =
+            'Busca una zona iluminada y usa el botón SOS.';
+
+        }else if(lower.includes('acoso')){
+
+            response =
+            'Puedes reportar el incidente y compartir tu ubicación.';
+
+        }else if(lower.includes('miedo')){
+
+            response =
+            'Mantén la calma y busca apoyo cercano.';
+
+        }else{
+
+            response =
+            'Nuestro sistema está diseñado para acompañarte.';
+
+        }
+
+        botMessage.innerText =
+        response;
+
+        chatBody.appendChild(botMessage);
+
+        chatBody.scrollTop =
+        chatBody.scrollHeight;
+
+    },1000);
+
+}
+
+</script>
+
+</body>
+</html>
